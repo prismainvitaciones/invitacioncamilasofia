@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -487,8 +488,8 @@
   <div class="vinyl" id="vinyl"></div>
   <button class="music-btn" id="musicBtn">▶ Activar música</button>
   <p class="music-note">Toca el botón para que suene la música mientras recorres la invitación.</p>
-  <audio id="bgMusic" loop preload="none">
-    <source src="music/cancion-disco.mp3" type="audio/mpeg">
+  <audio id="bgMusic" loop preload="auto" playsinline>
+    <source src="music.mp3">
   </audio>
 </section>
 
@@ -614,11 +615,20 @@
 
   function toggleMusic(){
     if(!playing){
-      audio.play().catch(()=>{});
-      vinyl.classList.add('playing');
-      musicBtn.textContent = '⏸ Pausar música';
-      floatMusic.textContent = '⏸';
-      playing = true;
+      audio.muted = false;
+      audio.volume = 1;
+      const p = audio.play();
+      if(p !== undefined){
+        p.then(()=>{
+          vinyl.classList.add('playing');
+          musicBtn.textContent = '⏸ Pausar música';
+          floatMusic.textContent = '⏸';
+          playing = true;
+        }).catch((err)=>{
+          console.error('No se pudo reproducir el audio:', err);
+          musicBtn.textContent = '⚠ Reintentar';
+        });
+      }
     } else {
       audio.pause();
       vinyl.classList.remove('playing');
